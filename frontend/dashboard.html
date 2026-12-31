@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Scribe · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#182645;
+    --paper:#F6F7FB;
+    --card:#FFFFFF;
+    --line:#E4E7F0;
+    --text:#1C2333;
+    --muted:#6B7385;
+    --amber:#F2A93B;
+    --amber-deep:#D98F1F;
+    --teal:#2E7D6B;
+    --red:#C0433A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+ 
+  .shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+ 
+  .sidebar{
+    background:var(--ink);
+    color:#fff;
+    padding:28px 20px;
+    display:flex;
+    flex-direction:column;
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:-0.01em;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:6px;
+  }
+  .brand-mark{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 0 4px rgba(242,169,59,0.25);
+  }
+  .brand-sub{font-size:12px;color:#8D96B3;margin-bottom:34px;}
+ 
+  .steps{list-style:none;display:flex;flex-direction:column;gap:4px;flex:1;}
+  .step{
+    display:flex;align-items:center;gap:12px;
+    padding:11px 12px;border-radius:10px;
+    cursor:pointer;color:#B7BEDA;
+    font-size:14px;font-weight:500;
+    transition:background .15s, color .15s;
+  }
+  .step:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .step.active{background:rgba(242,169,59,0.14);color:#fff;}
+  .step-num{
+    width:22px;height:22px;border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-family:'JetBrains Mono',monospace;
+    flex-shrink:0;
+  }
+  .step.active .step-num{background:var(--amber);color:var(--ink);font-weight:700;}
+  .step.done .step-num{background:var(--teal);color:#fff;font-size:0;}
+  .step.done .step-num::after{content:"✓";font-size:12px;}
+ 
+  .sidebar-stat{
+    margin-top:20px;padding-top:20px;
+    border-top:1px solid rgba(255,255,255,0.12);
+  }
+  .sidebar-stat-label{font-size:11px;color:#8D96B3;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+  .sidebar-stat-value{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--amber);}
+  .sidebar-stat-sub{font-size:12px;color:#8D96B3;margin-top:2px;}
+ 
+  .logout{
+    margin-top:20px;
+    background:none;border:1px solid rgba(255,255,255,0.18);
+    color:#B7BEDA;padding:9px;border-radius:9px;
+    font-size:13px;cursor:pointer;
+  }
+  .logout:hover{border-color:var(--red);color:#fff;}
+ 
+  .main{padding:34px 44px;max-width:840px;}
+  .topline{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px;}
+  .hello{color:var(--muted);font-size:14px;}
+ 
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+ 
+  h2{font-family:'Space Grotesk',sans-serif;font-size:22px;margin-bottom:6px;}
+  .panel-desc{color:var(--muted);font-size:14px;margin-bottom:22px;}
+ 
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:18px;
+  }
+ 
+  .dropzone{
+    border:2px dashed #C9CEE0;
+    border-radius:14px;
+    padding:34px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .dropzone:hover{border-color:var(--amber);background:#FFFBF2;}
+  .dropzone.has-file{border-color:var(--teal);background:#F1F8F6;}
+  .dropzone-icon{font-size:26px;margin-bottom:8px;}
+  .dropzone-text{font-size:14px;color:var(--muted);}
+  .dropzone-filename{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--teal);margin-top:6px;}
+ 
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;font-size:14px;
+    border:none;border-radius:10px;
+    padding:11px 20px;cursor:pointer;
+    transition:transform .1s, opacity .15s;
+  }
+  button:active{transform:scale(0.98);}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover:not(:disabled){opacity:.9;}
+  .btn-amber{background:var(--amber);color:var(--ink);}
+  .btn-amber:hover:not(:disabled){background:var(--amber-deep);}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-block{width:100%;margin-top:14px;}
+ 
+  input[type=text]{
+    width:100%;padding:11px 13px;
+    border:1px solid var(--line);border-radius:10px;
+    font-size:14px;font-family:'Inter',sans-serif;
+  }
+  input[type=text]:focus{outline:2px solid var(--amber);outline-offset:1px;}
+ 
+  .status{
+    margin-top:14px;padding:11px 13px;border-radius:9px;
+    font-size:13px;display:flex;align-items:center;gap:8px;
+  }
+  .status.ok{background:#EAF6F1;color:var(--teal);}
+  .status.err{background:#FBEAE8;color:var(--red);}
+  .status.info{background:#EEF1FA;color:#4B5477;}
+ 
+  .topic-chip{
+    display:inline-block;background:#EEF1FA;color:#3C4569;
+    padding:5px 12px;border-radius:20px;font-size:12px;margin:3px 4px 0 0;
+  }
+ 
+  .dial-wrap{margin:18px 0 10px;}
+  .dial-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .dial-track{
+    position:relative;height:10px;border-radius:6px;
+    background:linear-gradient(90deg,#BFE3D6 0%, var(--amber) 50%, #E6A7A0 100%);
+  }
+  .dial-marker{
+    position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:3px solid var(--ink);
+    transform:translateX(-50%);
+    transition:left .3s ease;
+  }
+  .dial-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px;font-family:'JetBrains Mono',monospace;}
+ 
+  select{
+    width:100%;padding:11px 13px;border:1px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;
+    background:#fff;
+  }
+ 
+  .answer-area{
+    background:#FAFBFD;border:1px solid var(--line);
+    border-radius:12px;padding:16px;margin-top:16px;
+    white-space:pre-wrap;font-size:14px;line-height:1.65;
+    max-height:500px;overflow-y:auto;
+  }
+  .answer-area h1, .answer-area h2, .answer-area h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+  .answer-area ul, .answer-area ol {
+    padding-left: 24px;
+    margin: 8px 0;
+  }
+  .answer-area li {
+    margin: 4px 0;
+  }
+  .answer-area strong {
+    color: var(--ink);
+  }
+ 
+  .quiz-q{margin-top:18px;}
+  .quiz-q-text{font-weight:600;font-size:14.5px;margin-bottom:8px;}
+  .quiz-option{
+    background:#FAFBFD;border:1px solid var(--line);
+    padding:11px 13px;margin:6px 0;border-radius:9px;
+    cursor:pointer;font-size:13.5px;transition:.12s;
+  }
+  .quiz-option:hover{border-color:var(--amber);}
+  .quiz-option.selected{background:var(--ink);color:#fff;border-color:var(--ink);}
+ 
+  .stat-row{display:flex;gap:14px;}
+  .stat-box{
+    flex:1;background:#FAFBFD;border:1px solid var(--line);
+    border-radius:12px;padding:16px;text-align:center;
+  }
+  .stat-box .num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--ink);}
+  .stat-box .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+ 
+  .progress-track{background:var(--line);border-radius:8px;height:9px;margin-top:16px;overflow:hidden;}
+  .progress-fill{background:var(--teal);height:100%;width:0%;border-radius:8px;transition:width .5s;}
+ 
+  .search-difficulty-selector {
+    display: flex;
+    gap: 10px;
+    margin: 12px 0;
+    align-items: center;
+  }
+  .search-difficulty-selector label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .search-difficulty-selector select {
+    width: auto;
+    padding: 6px 12px;
+    flex: 1;
+  }
+  .search-difficulty-selector .hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+ 
+  /* Saved explanations list */
+  .saved-item{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-top:14px;
+    background:#fff;
+  }
+  .saved-item summary{
+    cursor:pointer;
+    font-weight:600;
+    font-size:14.5px;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .saved-date{color:var(--muted);font-size:12px;font-weight:400;margin-left:auto;}
+ 
+  @media(max-width:820px){
+    .shell{grid-template-columns:1fr;}
+    .sidebar{flex-direction:row;overflow-x:auto;align-items:center;padding:16px;}
+    .steps{flex-direction:row;}
+    .sidebar-stat,.brand-sub{display:none;}
+    .main{padding:22px;}
+  }
+</style>
+</head>
+<body>
+ 
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>AI-Scribe</div>
+    <div class="brand-sub">Adaptive syllabus tutor</div>
+ 
+    <ul class="steps" id="stepsList">
+      <li class="step active" data-step="upload"><span class="step-num">1</span>Upload syllabus</li>
+      <li class="step" data-step="search"><span class="step-num">2</span>Search &amp; ask</li>
+      <li class="step" data-step="learn"><span class="step-num">3</span>Learn a topic</li>
+      <li class="step" data-step="quiz"><span class="step-num">4</span>Take a quiz</li>
+      <li class="step" data-step="progress"><span class="step-num">5</span>Your progress</li>
+      <li class="step" data-step="saved"><span class="step-num">6</span>Saved explanations</li>
+    </ul>
+ 
+    <div class="sidebar-stat">
+      <div class="sidebar-stat-label">Average score</div>
+      <div class="sidebar-stat-value mono" id="sideAvgScore">--</div>
+      <div class="sidebar-stat-sub" id="sideQuizCount">No quizzes yet</div>
+    </div>
+ 
+    <button class="logout" id="logoutBtn">Log out</button>
+  </aside>
+ 
+  <main class="main">
+    <div class="topline">
+      <div class="hello" id="userNameDisplay">Welcome back</div>
+    </div>
+ 
+    <!-- 1. UPLOAD -->
+    <section class="panel active" data-panel="upload">
+      <h2>Upload your syllabus</h2>
+      <p class="panel-desc">Drop in a PDF or text file — topics are extracted automatically.</p>
+      <div class="card">
+        <div class="dropzone" id="uploadTrigger">
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-text">Click to choose a PDF, TXT, or DOC file</div>
+          <div class="dropzone-filename" id="fileNameLabel"></div>
+          <input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx" style="display:none">
+        </div>
+        <button class="btn-amber btn-block" id="uploadBtn" disabled>Upload &amp; extract topics</button>
+        <div id="uploadStatus"></div>
+      </div>
+ 
+      <div class="card" id="topicsCard" style="display:none;">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:10px;">Extracted topics</h3>
+        <div id="topicsContainer"></div>
+      </div>
+    </section>
+ 
+    <!-- 2. SEARCH -->
+    <section class="panel" data-panel="search">
+      <h2>Search your syllabus</h2>
+      <p class="panel-desc">Ask a question and get a teaching explanation adapted to your level.</p>
+      <div class="card">
+        <input type="text" id="searchQuery" placeholder="e.g. What is machine learning?">
+ 
+        <div class="search-difficulty-selector">
+          <label for="searchDifficulty">📊 Explain at level:</label>
+          <select id="searchDifficulty">
+            <option value="easy">🌱 Beginner</option>
+            <option value="medium" selected>📘 Engineering</option>
+            <option value="hard">🔥 Advanced</option>
+          </select>
+          <span class="hint">(uses RL to adapt to your performance)</span>
+        </div>
+ 
+        <button class="btn-primary btn-block" id="searchBtn">Search &amp; Learn</button>
+        <div id="searchResults" style="margin-top:14px;"></div>
+      </div>
+    </section>
+ 
+    <!-- 3. LEARN -->
+    <section class="panel" data-panel="learn">
+      <h2>Learn a topic</h2>
+      <p class="panel-desc">Explanations adapt in depth based on how you've been scoring.</p>
+      <div class="card">
+        <select id="topicSelect"><option value="">Select a topic from your syllabus</option></select>
+ 
+        <div class="dial-wrap">
+          <div class="dial-label"><span>Difficulty</span><span id="dialCurrentLabel" class="mono">MEDIUM</span></div>
+          <div class="dial-track"><div class="dial-marker" id="dialMarker" style="left:50%;"></div></div>
+          <div class="dial-ticks"><span>Easy</span><span>Medium</span><span>Hard</span></div>
+        </div>
+ 
+        <button class="btn-amber btn-block" id="generateAnswerBtn">Generate explanation</button>
+        <div class="answer-area" id="explanationArea">Select a topic above, then generate an explanation.</div>
+ 
+        <button class="btn-amber btn-block" id="saveExplanationBtn" disabled>Save explanation</button>
+        <div id="saveExplanationStatus"></div>
+ 
+        <div id="rlHint" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+      </div>
+    </section>
+ 
+    <!-- 4. QUIZ -->
+    <section class="panel" data-panel="quiz">
+      <h2>Knowledge check</h2>
+      <p class="panel-desc">A short quiz on your selected topic — your score adjusts the next difficulty level.</p>
+      <div class="card">
+        <button class="btn-primary" id="generateQuizBtn">Generate quiz</button>
+        <div id="quizContainer"></div>
+        <button class="btn-amber btn-block" id="submitQuizBtn" style="display:none;">Submit answers</button>
+        <div id="quizFeedback"></div>
+      </div>
+    </section>
+ 
+    <!-- 5. PROGRESS -->
+    <section class="panel" data-panel="progress">
+      <h2>Your progress</h2>
+      <p class="panel-desc">A running summary of your quiz performance over time.</p>
+      <div class="card">
+        <div class="stat-row">
+          <div class="stat-box"><div class="num mono" id="statAvg">--</div><div class="lbl">Average score</div></div>
+          <div class="stat-box"><div class="num mono" id="statCount">--</div><div class="lbl">Quizzes taken</div></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="globalProgressFill"></div></div>
+        <div id="trendLabel" style="font-size:13px;color:var(--muted);margin-top:8px;"></div>
+        <button class="btn-ghost btn-block" id="fetchProgressBtn">Refresh</button>
+        <button class="btn-ghost btn-block" id="suggestTopicBtn">Suggest next topic</button>
+        <div id="suggestionResult" style="margin-top:10px;"></div>
+      </div>
+    </section>
+ 
+    <!-- 6. SAVED EXPLANATIONS -->
+    <section class="panel" data-panel="saved">
+      <h2>Saved explanations</h2>
+      <p class="panel-desc">Revisit explanations you've saved.</p>
+      <div class="card">
+        <button class="btn-primary" id="loadSavedBtn">Load saved explanations</button>
+        <div id="savedExplanationsList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+ 
+<script>
+  const API_URL = "http://localhost:5000";
+  let authToken = localStorage.getItem("authToken");
+  let currentDifficulty = "medium";
+  let currentQuiz = null;
+  let selectedAnswers = {};
+  let currentTextbookId = null;
+  let extractedTopics = [];
+  let currentExplanation = "";
+  let currentExplanationTopic = "";
+  let currentExplanationDifficulty = "medium";
+ 
+  if (!authToken) window.location.href = "index.html";
+  document.getElementById("userNameDisplay").textContent = `Welcome back, ${localStorage.getItem("userName") || "student"}`;
+  document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); window.location.href = "index.html"; };
+ 
+  const steps = document.querySelectorAll(".step");
+  const panels = document.querySelectorAll(".panel");
+  function goToStep(name){
+    steps.forEach(s => s.classList.toggle("active", s.dataset.step === name));
+    panels.forEach(p => p.classList.toggle("active", p.dataset.panel === name));
+  }
+  steps.forEach(s => s.onclick = () => {
+    goToStep(s.dataset.step);
+    if (s.dataset.step === "saved") loadSavedExplanations();
+  });
+  function markDone(name){
+    document.querySelector(`.step[data-step="${name}"]`).classList.add("done");
+  }
+ 
+  async function apiCall(endpoint, method = "GET", body = null, isForm = false) {
+    const headers = { "Authorization": `Bearer ${authToken}` };
+    let options = { method, headers };
+    if (body) {
+      if (isForm) { options.body = body; }
+      else { headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
+    }
+    const resp = await fetch(`${API_URL}${endpoint}`, options);
+    if (resp.status === 401) { localStorage.clear(); window.location.href = "index.html"; return null; }
+    return resp.json();
+  }
+  function showStatus(el, type, msg){
+    el.innerHTML = `<div class="status ${type}">${msg}</div>`;
+  }
+ 
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+  }
+ 
+  // ============================================================
+  // UPLOAD
+  // ============================================================
+  const fileInput = document.getElementById("fileInput");
+  const dropzone = document.getElementById("uploadTrigger");
+  const uploadBtn = document.getElementById("uploadBtn");
+  const uploadStatus = document.getElementById("uploadStatus");
+ 
+  dropzone.onclick = () => fileInput.click();
+ 
+  fileInput.onchange = () => {
+    const file = fileInput.files[0];
+    if (file) {
+      dropzone.classList.add("has-file");
+      document.getElementById("fileNameLabel").textContent = file.name;
+      uploadBtn.disabled = false;
+      uploadStatus.innerHTML = "";
+    }
+  };
+ 
+  uploadBtn.onclick = async () => {
+    const file = fileInput.files[0];
+    if (!file) { showStatus(uploadStatus, "err", "Choose a file first."); return; }
+ 
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("title", file.name);
+ 
+    uploadBtn.disabled = true;
+    showStatus(uploadStatus, "info", "Uploading and extracting topics…");
+ 
+    try {
+      const res = await apiCall("/api/upload", "POST", formData, true);
+ 
+      if (res && res.success) {
+        currentTextbookId = res.textbook_id;
+        extractedTopics = res.topics;
+        showStatus(uploadStatus, "ok", res.message);
+        markDone("upload");
+ 
+        const topicSelect = document.getElementById("topicSelect");
+        topicSelect.innerHTML = '<option value="">Select a topic from your syllabus</option>';
+        res.topics.forEach(t => topicSelect.innerHTML += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`);
+ 
+        document.getElementById("topicsCard").style.display = "block";
+        document.getElementById("topicsContainer").innerHTML =
+          res.topics.map(t => `<span class="topic-chip">${escapeHtml(t)}</span>`).join('');
+      } else {
+        showStatus(uploadStatus, "err", (res && res.error) || "Upload failed. Check the file and try again.");
+      }
+    } catch (e) {
+      showStatus(uploadStatus, "err", "Can't reach the server. Is the backend running on port 5000?");
+    }
+    uploadBtn.disabled = false;
+  };
+ 
+  // ============================================================
+  // SEARCH
+  // ============================================================
+  document.getElementById("searchBtn").onclick = async () => {
+    const query = document.getElementById("searchQuery").value;
+    const difficulty = document.getElementById("searchDifficulty").value;
+    const box = document.getElementById("searchResults");
+ 
+    if (!query) { showStatus(box, "err", "Type a question first."); return; }
+    if (!currentTextbookId) { showStatus(box, "err", "Please upload a syllabus first."); return; }
+ 
+    showStatus(box, "info", `📚 Searching and generating ${difficulty} explanation...`);
+ 
+    try {
+      const res = await apiCall("/api/search", "POST", {
+        query,
+        textbook_id: currentTextbookId,
+        difficulty: difficulty
+      });
+ 
+      if (res && res.results && res.results.length > 0) {
+        const result = res.results[0];
+ 
+        const difficultyBadge = {
+          'easy': '🌱 Beginner Level',
+          'medium': '📘 Engineering Level',
+          'hard': '🔥 Advanced Level'
+        };
+ 
+        box.innerHTML = `
+          <div style="margin-bottom:10px;font-size:13px;color:var(--muted);">
+            <span style="background:#EEF1FA;padding:4px 12px;border-radius:12px;">
+              ${difficultyBadge[difficulty] || '📘 Engineering Level'}
+            </span>
+            ${res.student_performance ? ` • Your avg score: ${Math.round(res.student_performance)}%` : ''}
+          </div>
+          <div class="answer-area">${escapeHtml(result.answer)}</div>
+        `;
+        markDone("search");
+      } else {
+        showStatus(box, "err", "No match found for that question.");
+      }
+    } catch (e) {
+      showStatus(box, "err", "Can't reach the server. Is the backend running on port 5000?");
+    }
+  };
+ 
+  // ============================================================
+  // LEARN
+  // ============================================================
+  const dialPositions = { easy: "12%", medium: "50%", hard: "88%" };
+  function setDifficulty(level){
+    currentDifficulty = level;
+    document.getElementById("dialMarker").style.left = dialPositions[level];
+    document.getElementById("dialCurrentLabel").textContent = level.toUpperCase();
+  }
+  setDifficulty("medium");
+ 
+  document.getElementById("generateAnswerBtn").onclick = async () => {
+    const topic = document.getElementById("topicSelect").value;
+    const area = document.getElementById("explanationArea");
+    if (!topic) { area.textContent = "Select a topic first."; return; }
+    area.textContent = "Generating explanation…";
+ 
+    try {
+      const res = await apiCall("/api/simplify", "POST", {
+        topic,
+        difficulty: currentDifficulty,
+        textbook_id: currentTextbookId
+      });
+ 
+      if (res && res.success) {
+        currentExplanation = res.answer;
+        currentExplanationTopic = topic;
+        currentExplanationDifficulty = currentDifficulty;
+ 
+        area.textContent = currentExplanation;
+        document.getElementById("saveExplanationBtn").disabled = false;
+        document.getElementById("saveExplanationStatus").innerHTML = "";
+ 
+        document.getElementById("rlHint").textContent =
+          `Adapted to ${currentDifficulty} mode based on your recent quiz results.`;
+ 
+        markDone("learn");
+      } else {
+        area.textContent = "Couldn't generate an explanation. Try another topic.";
+      }
+    } catch (e) {
+      area.textContent = "Can't reach the server. Is the backend running on port 5000?";
+    }
+  };
+ 
+  // ---------- Save explanation ----------
+  document.getElementById("saveExplanationBtn").onclick = async () => {
+    const btn = document.getElementById("saveExplanationBtn");
+    const status = document.getElementById("saveExplanationStatus");
+    if (!currentExplanation) return;
+ 
+    btn.disabled = true;
+    showStatus(status, "info", "Saving…");
+ 
+    try {
+      const res = await apiCall("/api/saved-explanations", "POST", {
+        topic: currentExplanationTopic,
+        difficulty: currentExplanationDifficulty,
+        explanation: currentExplanation
+      });
+      if (res && res.success) {
+        showStatus(status, "ok", "Saved! Find it under “Saved explanations”.");
+        // stays disabled to prevent duplicate saves; generating again re-enables it
+      } else {
+        showStatus(status, "err", (res && res.error) || "Could not save explanation.");
+        btn.disabled = false;
+      }
+    } catch (e) {
+      showStatus(status, "err", "Network error while saving.");
+      btn.disabled = false;
+    }
+  };
+ 
+  // ---------- Load saved explanations ----------
+  async function loadSavedExplanations() {
+    const list = document.getElementById("savedExplanationsList");
+    showStatus(list, "info", "Loading…");
+ 
+    try {
+      const res = await apiCall("/api/saved-explanations", "GET");
+      if (!res) return;
+      if (!res.success) {
+        showStatus(list, "err", res.error || "Could not load saved explanations.");
+        return;
+      }
+      if (res.explanations.length === 0) {
+        showStatus(list, "info", "Nothing saved yet. Generate an explanation and click “Save explanation”.");
+        return;
+      }
+ 
+      const badge = { easy: "🌱 Beginner", medium: "📘 Engineering", hard: "🔥 Advanced" };
+      list.innerHTML = res.explanations.map(item => {
+        const date = item.created_at ? new Date(item.created_at + "Z").toLocaleDateString() : "";
+        return `
+          <details class="saved-item">
+            <summary>
+              ${escapeHtml(item.topic)}
+              <span class="topic-chip" style="margin:0;">${badge[item.difficulty] || escapeHtml(item.difficulty)}</span>
+              <span class="saved-date">${date}</span>
+            </summary>
+            <div class="answer-area">${escapeHtml(item.explanation)}</div>
+          </details>`;
+      }).join("");
+    } catch (e) {
+      showStatus(list, "err", "Network error while loading.");
+    }
+  }
+  document.getElementById("loadSavedBtn").onclick = loadSavedExplanations;
+ 
+  // ============================================================
+  // QUIZ
+  // ============================================================
+  document.getElementById("generateQuizBtn").onclick = async () => {
+    const topic = document.getElementById("topicSelect").value;
+    if (!topic) { alert("Select a topic in the Learn step first."); goToStep("learn"); return; }
+ 
+    try {
+      const res = await apiCall("/api/generate-quiz", "POST", {
+        topic,
+        textbook_id: currentTextbookId,
+        difficulty: currentDifficulty
+      });
+ 
+      if (res && res.questions) {
+        currentQuiz = res;
+        selectedAnswers = {};
+        const c = document.getElementById("quizContainer");
+        c.innerHTML = res.questions.map((q, idx) => `
+          <div class="quiz-q">
+            <div class="quiz-q-text">${idx+1}. ${escapeHtml(q.text)}</div>
+            ${q.options.map((opt, oIdx) => `<div class="quiz-option" data-qidx="${idx}" data-optidx="${oIdx}">${escapeHtml(opt)}</div>`).join('')}
+          </div>
+        `).join('');
+        document.getElementById("submitQuizBtn").style.display = "block";
+        document.getElementById("quizFeedback").innerHTML = "";
+ 
+        c.querySelectorAll(".quiz-option").forEach(opt => {
+          opt.onclick = (e) => {
+            const el = e.currentTarget;
+            const qidx = el.dataset.qidx, optidx = el.dataset.optidx;
+            selectedAnswers[qidx] = parseInt(optidx);
+            [...el.parentElement.children].forEach(child => child.classList.remove("selected"));
+            el.classList.add("selected");
+          };
+        });
+      } else {
+        document.getElementById("quizContainer").innerHTML =
+          `<div class="status err">${escapeHtml((res && res.error) || "Couldn't generate a quiz for this topic.")}</div>`;
+        document.getElementById("submitQuizBtn").style.display = "none";
+      }
+    } catch (e) {
+      document.getElementById("quizContainer").innerHTML =
+        `<div class="status err">Can't reach the server. Is the backend running on port 5000?</div>`;
+    }
+  };
+ 
+  document.getElementById("submitQuizBtn").onclick = async () => {
+    if (!currentQuiz) return;
+    const answersList = currentQuiz.questions.map((q, i) => ({ selected: selectedAnswers[i] ?? -1, correct: q.correct }));
+ 
+    try {
+      const res = await apiCall("/api/submit-quiz", "POST", {
+        answers: answersList,
+        topic: currentQuiz.topic,
+        difficulty: currentDifficulty
+      });
+ 
+      if (res && res.success) {
+        document.getElementById("quizFeedback").innerHTML = `
+          <div class="status ok">Score ${res.score}/${currentQuiz.questions.length} (${Math.round(res.percentage)}%) — ${escapeHtml(res.suggestion)}</div>
+        `;
+        if (dialPositions[res.next_difficulty]) setDifficulty(res.next_difficulty);
+        markDone("quiz");
+        fetchProgress();
+      }
+    } catch (e) {
+      showStatus(document.getElementById("quizFeedback"), "err", "Couldn't submit the quiz. Try again.");
+    }
+  };
+ 
+  // ============================================================
+  // PROGRESS
+  // ============================================================
+  async function fetchProgress() {
+    try {
+      const res = await apiCall("/api/progress", "GET");
+      if (res && res.success) {
+        const avg = Math.round(res.average_score);
+        document.getElementById("globalProgressFill").style.width = `${avg}%`;
+        document.getElementById("statAvg").textContent = `${avg}%`;
+        document.getElementById("statCount").textContent = res.total_quizzes;
+        document.getElementById("trendLabel").textContent = res.trend;
+        document.getElementById("sideAvgScore").textContent = `${avg}%`;
+        document.getElementById("sideQuizCount").textContent = `${res.total_quizzes} quiz${res.total_quizzes===1?'':'zes'} taken`;
+        if (res.total_quizzes > 0) markDone("progress");
+      }
+    } catch (e) {
+      console.error("Progress fetch failed:", e);
+    }
+  }
+ 
+  document.getElementById("fetchProgressBtn").onclick = fetchProgress;
+  document.getElementById("suggestTopicBtn").onclick = () => {
+    const box = document.getElementById("suggestionResult");
+    if (extractedTopics.length === 0) { showStatus(box, "info", "Upload a syllabus first."); return; }
+    const t = extractedTopics[Math.floor(Math.random() * extractedTopics.length)];
+    showStatus(box, "ok", `Suggested next: <strong>${escapeHtml(t)}</strong>`);
+  };
+ 
+  fetchProgress();
+</script>
+</body>
+</html>
+ 

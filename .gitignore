@@ -1,0 +1,14 @@
+﻿venv/
+**/venv/
+__pycache__/
+*.pyc
+.env
+*.log
+*.db
+*.pkl
+backend/uploads/
+*.zip
+node_modules/
+dist/
+.vscode/
+backend/notes_app(final year project file).txt

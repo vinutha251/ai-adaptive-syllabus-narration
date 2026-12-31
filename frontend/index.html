@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Scribe · Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --paper:#F6F7FB;
+    --line:#E4E7F0;
+    --text:#1C2333;
+    --muted:#6B7385;
+    --amber:#F2A93B;
+    --amber-deep:#D98F1F;
+    --teal:#2E7D6B;
+    --red:#C0433A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    background:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .wrap{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    max-width:920px;
+    width:100%;
+    background:#fff;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,0.35);
+  }
+  .side{
+    background:linear-gradient(160deg, #14213D 0%, #1D2E52 100%);
+    color:#fff;
+    padding:44px 38px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .brand-mark{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(242,169,59,0.25);}
+  .side-copy{margin-top:26px;}
+  .side-copy h1{font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.3;font-weight:600;}
+  .side-copy p{color:#AEB6D1;font-size:14px;margin-top:12px;line-height:1.6;}
+  .side-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .side-tag{font-size:11.5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:6px 11px;border-radius:20px;color:#D6DBEC;}
+  .side-foot{font-size:12px;color:#7C86A6;}
+ 
+  .panel{padding:44px 40px;}
+  .tabs{display:flex;gap:8px;margin-bottom:28px;}
+  .tab{
+    flex:1;padding:11px;border:none;border-radius:10px;
+    background:var(--paper);color:var(--muted);
+    font-weight:600;font-size:14px;cursor:pointer;transition:.15s;
+  }
+  .tab.active{background:var(--ink);color:#fff;}
+ 
+  .form-group{margin-bottom:16px;}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+  input{
+    width:100%;padding:11px 13px;border:1px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;
+  }
+  input:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent;}
+ 
+  button[type=submit]{
+    width:100%;padding:13px;border:none;border-radius:10px;
+    background:var(--amber);color:var(--ink);
+    font-size:14.5px;font-weight:700;cursor:pointer;
+    margin-top:6px;transition:.15s;
+  }
+  button[type=submit]:hover{background:var(--amber-deep);}
+  button[type=submit]:active{transform:scale(0.99);}
+ 
+  .message{margin-top:14px;padding:10px 12px;border-radius:9px;font-size:13px;}
+  .success{background:#EAF6F1;color:var(--teal);}
+  .error{background:#FBEAE8;color:var(--red);}
+  .info{background:#EEF1FA;color:#4B5477;}
+ 
+  @media(max-width:720px){
+    .wrap{grid-template-columns:1fr;}
+    .side{display:none;}
+  }
+</style>
+</head>
+<body>
+ 
+<div class="wrap">
+  <div class="side">
+    <div class="brand"><span class="brand-mark"></span>AI-Scribe</div>
+    <div class="side-copy">
+      <h1>Turn any syllabus into an adaptive study session.</h1>
+      <p>Upload your textbook, ask questions in plain language, and get quizzes that adjust to how you're actually doing.</p>
+      <div class="side-tags">
+        <span class="side-tag">Semantic search</span>
+        <span class="side-tag">Auto-generated quizzes</span>
+        <span class="side-tag">RL-driven difficulty</span>
+      </div>
+    </div>
+    <div class="side-foot">Final-year project · AI-Scribe</div>
+  </div>
+ 
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab active" id="loginTab">Sign in</button>
+      <button class="tab" id="registerTab">Create account</button>
+    </div>
+ 
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter your username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password">
+      </div>
+      <button type="submit" id="loginBtn">Sign in</button>
+      <div id="loginMsg"></div>
+    </div>
+ 
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>Full name</label>
+        <input type="text" id="regName" placeholder="Jane Doe">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="regUser" placeholder="Choose a username">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="Minimum 4 characters">
+      </div>
+      <button type="submit" id="registerBtn">Create account</button>
+      <div id="regMsg"></div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  const API_URL = "http://localhost:5000";
+ 
+  function showMsg(el, type, text){ el.innerHTML = `<div class="message ${type}">${text}</div>`; }
+ 
+  document.getElementById("loginTab").onclick = () => {
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("registerForm").style.display = "none";
+    document.getElementById("loginTab").classList.add("active");
+    document.getElementById("registerTab").classList.remove("active");
+    document.getElementById("loginMsg").innerHTML = "";
+    document.getElementById("regMsg").innerHTML = "";
+  };
+ 
+  document.getElementById("registerTab").onclick = () => {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+    document.getElementById("registerTab").classList.add("active");
+    document.getElementById("loginTab").classList.remove("active");
+    document.getElementById("loginMsg").innerHTML = "";
+    document.getElementById("regMsg").innerHTML = "";
+  };
+ 
+  document.getElementById("registerBtn").onclick = async () => {
+    const name = document.getElementById("regName").value;
+    const username = document.getElementById("regUser").value;
+    const email = document.getElementById("regEmail").value;
+    const password = document.getElementById("regPass").value;
+    const msg = document.getElementById("regMsg");
+ 
+    if (!username || !password) { showMsg(msg, "error", "Username and password are required."); return; }
+    if (password.length < 4) { showMsg(msg, "error", "Password must be at least 4 characters."); return; }
+ 
+    showMsg(msg, "info", "Creating your account…");
+ 
+    try {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, name, email })
+      });
+      const data = await response.json();
+      if (data.success) {
+        showMsg(msg, "success", "Account created — signing you in…");
+        document.getElementById("regName").value = "";
+        document.getElementById("regUser").value = "";
+        document.getElementById("regEmail").value = "";
+        document.getElementById("regPass").value = "";
+        setTimeout(() => document.getElementById("loginTab").click(), 1200);
+      } else {
+        showMsg(msg, "error", data.error);
+      }
+    } catch (e) {
+      showMsg(msg, "error", "Can't reach the server. Make sure the backend is running on port 5000.");
+    }
+  };
+ 
+  document.getElementById("loginBtn").onclick = async () => {
+    const username = document.getElementById("loginUser").value;
+    const password = document.getElementById("loginPass").value;
+    const msg = document.getElementById("loginMsg");
+ 
+    if (!username || !password) { showMsg(msg, "error", "Enter your username and password."); return; }
+    showMsg(msg, "info", "Signing in…");
+ 
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await response.json();
+      if (data.success) {
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("userName", data.user.name);
+        localStorage.setItem("username", data.user.username);
+        window.location.href = "dashboard.html";
+      } else {
+        showMsg(msg, "error", data.error);
+      }
+    } catch (e) {
+      showMsg(msg, "error", "Can't reach the server. Make sure the backend is running on port 5000.");
+    }
+ c };
+</script>
+</body>
+</html>
+ 
